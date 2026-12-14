@@ -90,11 +90,31 @@ func Poe2() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("parsing poe2: %w", err)
 	}
-	// CDN paths were 4.x.x.x.x through 0.4, then switched to the game version (0.5.x.x.x)
-	if !strings.HasPrefix(version, "4.") && !strings.HasPrefix(version, "0.") {
+	// CDN paths were 4.x.x.x.x through 0.4, then followed the game version
+	// (0.5.x.x.x, 1.0.x.x.x), so only the shape is checked, not the major version
+	if !isDottedNumber(version) {
 		return "", fmt.Errorf("unexpected version: %s", version)
 	}
 	return version, nil
+}
+
+// isDottedNumber reports whether s is two or more dot-separated runs of ASCII digits, e.g. 1.0.0.3.3
+func isDottedNumber(s string) bool {
+	parts := strings.Split(s, ".")
+	if len(parts) < 2 {
+		return false
+	}
+	for _, part := range parts {
+		if part == "" {
+			return false
+		}
+		for _, c := range part {
+			if c < '0' || c > '9' {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 func header(r *bytes.Reader) error {
